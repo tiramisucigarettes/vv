@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Lavantika Mehra</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --soft-pink: #fff0f3;
+            --deep-pink: #ff8fa3;
+            --accent-pink: #ffb4c2;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--soft-pink);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            background-image: url('https://www.transparenttextures.com/patterns/handmade-paper.png');
+        }
+
+        /* Denser Animated Flower Background */
+        .flower-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .flower {
+            position: absolute;
+            animation: sway 6s ease-in-out infinite;
+            opacity: 0.7;
+            user-select: none;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+            50% { transform: translateY(-15px) rotate(15deg) scale(1.1); }
+        }
+
+        /* Scrapbook Card */
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 3.5rem;
+            border-radius: 40px;
+            box-shadow: 0 15px 40px rgba(255, 143, 163, 0.2);
+            border: 10px solid white;
+            max-width: 450px;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--deep-pink);
+            font-size: 2.8rem;
+            margin-bottom: 2rem;
+            line-height: 1.2;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            height: 60px;
+            align-items: center;
+        }
+
+        button {
+            padding: 12px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 600;
+            transition: transform 0.1s ease-out;
+        }
+
+        #yesBtn {
+            background-color: var(--deep-pink);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 143, 163, 0.4);
+        }
+
+        #noBtn {
+            background-color: #fce4e4;
+            color: #ff8fa3;
+            position: fixed; /* Necessary for the "running" logic */
+            transition: all 0.2s ease-out;
+            z-index: 100;
+        }
+
+        .hidden { display: none; }
+        
+        #celebration img {
+            width: 280px;
+            border-radius: 25px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .success-msg {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--deep-pink);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flower-field" id="flowerField"></div>
+
+    <div class="container" id="mainCard">
+        <h1>Lavantika Mehra, <br> will you be my Valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="showLove()">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="celebration">
+        <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHp1eXp6bmNqNnV4eXp6bmNqNnV4eXp6bmNqNnV4eXp6bmNqJnB0X2luc2lkZT10cnVlJm89Zw/MDJ9IbxxvDUQM/giphy.gif" alt="Happy Blushing Cat">
+        <p class="success-msg">Yay! Best Valentine ever! 💖</p>
+    </div>
+
+    <script>
+        // 1. Generate many flowers for the background
+        const flowers = ['🌻', '🌸', '🌼', '🌷', '🌻', '🌸'];
+        const field = document.getElementById('flowerField');
+        
+        for (let i = 0; i < 40; i++) {
+            const span = document.createElement('span');
+            span.className = 'flower';
+            span.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+            span.style.left = Math.random() * 100 + 'vw';
+            span.style.top = Math.random() * 100 + 'vh';
+            span.style.fontSize = (Math.random() * 30 + 20) + 'px';
+            span.style.animationDelay = Math.random() * 5 + 's';
+            field.appendChild(span);
+        }
+
+        // 2. "Run Away" logic for the No button
+        const noBtn = document.getElementById('noBtn');
+        
+        document.addEventListener('mousemove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+
+            const distance = Math.hypot(x - btnCenterX, y - btnCenterY);
+
+            // If cursor is within 150px, run away
+            if (distance < 150) {
+                const angle = Math.atan2(btnCenterY - y, btnCenterX - x);
+                const moveDist = 200; // Speed of evasion
+
+                let newX = btnRect.left + Math.cos(angle) * moveDist;
+                let newY = btnRect.top + Math.sin(angle) * moveDist;
+
+                // Keep it within screen bounds
+                newX = Math.max(50, Math.min(newX, window.innerWidth - 150));
+                newY = Math.max(50, Math.min(newY, window.innerHeight - 50));
+
+                noBtn.style.left = `${newX}px`;
+                noBtn.style.top = `${newY}px`;
+            }
+        });
+
+        function showLove() {
+            document.getElementById('mainCard').classList.add('hidden');
+            document.getElementById('celebration').classList.remove('hidden');
+            // Remove the floating 'No' button if it's still wandering
+            noBtn.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
